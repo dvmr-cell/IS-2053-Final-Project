@@ -172,7 +172,7 @@ def wizard_reroll(player_name: str):
             return stats, letters_remaining
 
         # Otherwise, the player chose to reroll.
-        letters_remaining -= -1
+        letters_remaining -= 1
 
         print(WIZARD_REROLL_MESSAGE)
 
