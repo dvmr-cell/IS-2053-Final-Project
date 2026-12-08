@@ -11,6 +11,19 @@ from text import (
 )
 
 from game_utils import Player
+from pet_den import (
+    PET_DEN_CHOICE,
+    visit_pet_den,
+    get_equipped_pet,
+    get_owned_pets,
+)
+
+# text.py is a provided file we may not modify, so the Pet Den
+# option is added to the existing menu text here.
+PET_DEN_LINE = 'Enter "4" to visit the Pet Den\n'
+TOWN_MENU = MAIN_SCREEN.replace('Or type "exit"', PET_DEN_LINE + 'Or type "exit"')
+TOWN_REPEAT_MESSAGE = MAIN_REPEAT_MESSAGE.replace('Or type "exit"', PET_DEN_LINE + 'Or type "exit"')
+TOWN_CHOICES = VALID_MAIN_CHOICES + [PET_DEN_CHOICE]
 
 
 def display_stats(player: Player):
@@ -68,6 +81,14 @@ def display_stats(player: Player):
         if player.has_crown:
             print("- Crown of the Three Hands")
 
+    # Pet Den bounty: show the companion and any other pets owned.
+    owned_pets = get_owned_pets(player)
+    if len(owned_pets) > 0:
+        print(f"\nCOMPANION: {get_equipped_pet(player)}")
+        other_pets = [pet for pet in owned_pets if pet != get_equipped_pet(player)]
+        if len(other_pets) > 0:
+            print("Other pets: " + ", ".join(other_pets))
+
     # Pause before returning to the town menu.
     input("\nPress Enter to continue...")
 
@@ -97,18 +118,24 @@ def chose_what_to_do(player: Player) -> str:
         - "exit" for quitting
     """
 
-    # First, display the player's stats and inventory.
-    display_stats(player)
-
     # Replace the placeholder with the player's actual name.
-    main_message = MAIN_SCREEN.replace("~PLAYERNAME~", player.name)
+    main_message = TOWN_MENU.replace("~PLAYERNAME~", player.name)
 
-    # Display the menu and get the player's choice.
-    game_state = input(main_message)
+    while True:
+        # First, display the player's stats and inventory.
+        display_stats(player)
 
-    # Validate the player's choice.
-    while game_state not in VALID_MAIN_CHOICES:
-        game_state = input(MAIN_REPEAT_MESSAGE)
+        # Display the menu and get the player's choice.
+        game_state = input(main_message)
 
-    # Return the validated choice to game.py.
-    return game_state
+        # Validate the player's choice.
+        while game_state not in TOWN_CHOICES:
+            game_state = input(TOWN_REPEAT_MESSAGE)
+
+        # The Pet Den is handled here, then the town menu shows again.
+        # game.py (which we may not modify) only knows "1", "2", "3", and "exit".
+        if game_state == PET_DEN_CHOICE:
+            visit_pet_den(player)
+        else:
+            # Return the validated choice to game.py.
+            return game_state

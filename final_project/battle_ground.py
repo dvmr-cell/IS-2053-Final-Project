@@ -16,6 +16,14 @@ from text import (
     RPS_REPEAT_MESSAGE,
 )
 from constants import RPS_MAP
+from pet_den import (
+    start_pet_battle,
+    scout_owl_clue,
+    remember_player_move,
+    pet_bonus_damage,
+    pet_blocked_damage,
+    pet_end_of_round,
+)
 
 
 #######################################################
@@ -215,6 +223,9 @@ def handle_outcome(
             player.max_damage
         )
 
+        # Pet Den: Pebble Pup or Echo Fox may add bonus damage.
+        dmg_amount += pet_bonus_damage(player)
+
         print(f"You deal {dmg_amount} damage to the enemy!")
 
         # Apply damage to the enemy.
@@ -230,14 +241,25 @@ def handle_outcome(
             enemy.max_damage
         )
 
-        print(f"You take {dmg_amount} damage!")
+        # Pet Den: Shell Turtle may block some of the damage.
+        blocked = pet_blocked_damage(player, dmg_amount)
+        dmg_taken = dmg_amount - blocked
+
+        if blocked > 0:
+            print(f"Shell Turtle blocked {blocked} damage. You lost {dmg_taken} HP.")
+        else:
+            print(f"You take {dmg_taken} damage!")
 
         # Apply damage to the player.
-        player.take_damage(dmg_amount)
+        player.take_damage(dmg_taken)
 
     # Outcome 3 is a draw, so no damage occurs.
     elif rps_outcome == 3:
         print("It is a draw! No damage is dealt.")
+
+    # Pet Den: effects that happen after every round
+    # (Paper Moth healing, Briar Viper poison, Echo Fox's memory).
+    pet_end_of_round(player, enemy, rps_outcome)
 
 
 def rps(player: Player, enemy: Enemy) -> int:
@@ -262,6 +284,15 @@ def rps(player: Player, enemy: Enemy) -> int:
         3 if the round is a draw.
     """
 
+    # Ask the Enemy object to generate its RPS choice.
+    # HINT: Look at the Enemy methods in game_utils.py.
+    # (The enemy picks BEFORE the player so Scout Owl's clue
+    # describes the move the enemy will really play.)
+    enemy_rps_choice = enemy.rps_choice()
+
+    # Pet Den: Scout Owl may reveal a move the enemy won't play.
+    scout_owl_clue(player, enemy, enemy_rps_choice)
+
     # Ask the player to choose Rock, Paper, or Scissors.
     player_rps_choice = input(RPS_MESSAGE)
 
@@ -273,9 +304,8 @@ def rps(player: Player, enemy: Enemy) -> int:
     # Convert it to an integer.
     player_rps_choice = int(player_rps_choice)
 
-    # Ask the Enemy object to generate its RPS choice.
-    # HINT: Look at the Enemy methods in game_utils.py.
-    enemy_rps_choice = enemy.rps_choice()
+    # Pet Den: remember the move so pet abilities can check it.
+    remember_player_move(player, player_rps_choice)
 
     # Determine who won the round.
     rps_outcome = determine_rps_winner(player_rps_choice, enemy_rps_choice)
@@ -380,6 +410,9 @@ def battle(player: Player):
         min_damage=1,
         max_damage=3
     )
+
+    # Pet Den: start this battle with fresh pet effects.
+    start_pet_battle(player)
 
     # Ask the player whether they want to fight or run.
     fight_run_choice = fight_or_run(player, enemy)
