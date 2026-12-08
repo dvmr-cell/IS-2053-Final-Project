@@ -164,12 +164,12 @@ def wizard_reroll(player_name: str):
         choice = input(WIZARD_CHOICE_MESSAGE)
 
         # Validate the player's choice.
-        while choice != "1" and choice != "2":
+        while choice not in VALID_WIZARD_CHOICES:
             choice = input(WIZARD_REPEAT_MESSAGE)
 
         # Choice "1" means keep the current stats.
         if choice == "1":
-            return stats, letters_remaining
+            return stats
 
         # Otherwise, the player chose to reroll.
         letters_remaining -= 1
@@ -215,7 +215,7 @@ def initialize_player() -> Player:
         is_name_valid = check_name_validity(player_name)
 
     # Generate and accept the player's starting stats.
-    stats, letters_remaining = wizard_reroll(player_name)
+    stats = wizard_reroll(player_name)
 
     # Create the Player object.
     #
@@ -224,7 +224,7 @@ def initialize_player() -> Player:
     # Use stats["health"] as the player's max_health.
     # Player automatically initializes current health to max_health.
     player = Player(
-        name=player_name[:letters_remaining],
+        name=player_name,
         money=stats["money"],
         max_health=stats["health"],
         min_damage=stats["min_damage"],
