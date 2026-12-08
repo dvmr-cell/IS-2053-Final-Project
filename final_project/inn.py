@@ -4,6 +4,7 @@
 # Do not change the provided function names or parameters.
 # ============================================================
 
+from colors import color, RED, GREEN, YELLOW, CYAN, MAGENTA, GRAY, BOLD, health_color, banner
 from game_utils import Player
 from text import (
     INN_MESSAGE,
@@ -73,19 +74,19 @@ def rest(player: Player):
                 # HINT: Look at the methods available in the Player class.
                 player.refill_health()
 
-                print("You stay the night at the inn.")
-                print("Your health is back to full!")
+                print(color("You stay the night at the inn.", CYAN))
+                print(color(f"Your health is back to full! ({player.health}/{player.max_health})", GREEN))
 
             else:
-                print("You don't have enough gold to rest here!")
-                print("You leave the inn.")
+                print(color("You don't have enough gold to rest here!", RED))
+                print(color("You leave the inn.", GRAY))
 
                 # End the inn loop.
                 is_player_inning = False
 
         # Choice "2" means the player wants to leave.
         elif player_inn_choice == "2":
-            print("You leave the inn.")
+            print(color("You leave the inn.", GRAY))
 
             # End the inn loop.
             is_player_inning = False

@@ -11,6 +11,7 @@ from text import (
 )
 
 from game_utils import Player
+from colors import color, RED, GREEN, YELLOW, CYAN, MAGENTA, GRAY, BOLD, health_color, banner
 from pet_den import (
     PET_DEN_CHOICE,
     visit_pet_den,
@@ -55,8 +56,10 @@ def display_stats(player: Player):
     """
 
     # Display the player's current stats.
-    print(f"Money:      {player.money}")
-    print(f"Health:     {player.health}")
+    print(banner(f"{player.name.upper()}'S STATS", CYAN))
+    print(f"Money:      {color(player.money, YELLOW)} gold")
+    hp_code = health_color(player.health, player.max_health)
+    print(f"Health:     {color(f'{player.health}/{player.max_health}', hp_code)}")
     print(f"Min Damage: {player.min_damage}")
     print(f"Max Damage: {player.max_damage}")
 
@@ -67,27 +70,27 @@ def display_stats(player: Player):
         or player.has_sharpened_scissors
         or player.has_crown
     ):
-        print("\nINVENTORY:")
+        print(color("\nINVENTORY:", BOLD))
 
         if player.has_weighted_rock:
-            print("- Weighted Rock")
+            print(color("- Weighted Rock", CYAN))
 
         if player.has_paper_armor:
-            print("- Paper Armor")
+            print(color("- Paper Armor", CYAN))
 
         if player.has_sharpened_scissors:
-            print("- Sharpened Scissors")
+            print(color("- Sharpened Scissors", CYAN))
 
         if player.has_crown:
-            print("- Crown of the Three Hands")
+            print(color("- Crown of the Three Hands", YELLOW + BOLD))
 
     # Pet Den bounty: show the companion and any other pets owned.
     owned_pets = get_owned_pets(player)
     if len(owned_pets) > 0:
-        print(f"\nCOMPANION: {get_equipped_pet(player)}")
+        print(f"\nCOMPANION: {color(get_equipped_pet(player), MAGENTA + BOLD)}")
         other_pets = [pet for pet in owned_pets if pet != get_equipped_pet(player)]
         if len(other_pets) > 0:
-            print("Other pets: " + ", ".join(other_pets))
+            print(color("Other pets: " + ", ".join(other_pets), GRAY))
 
     # Pause before returning to the town menu.
     input("\nPress Enter to continue...")

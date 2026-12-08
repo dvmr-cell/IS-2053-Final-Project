@@ -6,6 +6,7 @@
 import sys
 import random
 
+from colors import color, RED, GREEN, YELLOW, CYAN, MAGENTA, GRAY, BOLD, health_color, banner
 from game_utils import Player, Enemy
 from text import (
     FIGHT_RUN_MESSAGE,
@@ -148,13 +149,13 @@ def determine_rps_winner(
     enemy_choice_text = RPS_MAP[enemy_rps_choice]
 
     print()
-    print(f"You picked: {player_choice_text}")
-    print(f"They picked: {enemy_choice_text}")
+    print(f"You picked:  {color(player_choice_text, CYAN + BOLD)}")
+    print(f"They picked: {color(enemy_choice_text, RED + BOLD)}")
     print()
 
     # If both choices are the same, it is a draw.
     if player_rps_choice == enemy_rps_choice:
-        print(f"You both chose {player_choice_text}")
+        print(color(f"You both chose {player_choice_text}", YELLOW))
         return 3
 
     # Otherwise, check all three ways the player can win.
@@ -168,19 +169,13 @@ def determine_rps_winner(
         # Scissors beat Paper
         (player_rps_choice == 3 and enemy_rps_choice == 2)
     ):
-        print(
-            f"You win! {player_choice_text} "
-            f"beats {enemy_choice_text}"
-        )
+        print(color(f"You win! {player_choice_text} beats {enemy_choice_text}", GREEN + BOLD))
         return 1
 
     # If it was not a draw and the player did not win,
     # the enemy must have won.
     else:
-        print(
-            f"You lose! {enemy_choice_text} "
-            f"beats {player_choice_text}"
-        )
+        print(color(f"You lose! {enemy_choice_text} beats {player_choice_text}", RED + BOLD))
         return 2
 
 
@@ -226,7 +221,7 @@ def handle_outcome(
         # Pet Den: Pebble Pup or Echo Fox may add bonus damage.
         dmg_amount += pet_bonus_damage(player)
 
-        print(f"You deal {dmg_amount} damage to the enemy!")
+        print(f"You deal {color(dmg_amount, GREEN + BOLD)} damage to the enemy! (Enemy health: {max(enemy.health - dmg_amount, 0)})")
 
         # Apply damage to the enemy.
         # HINT: Look at the Enemy methods in game_utils.py.
@@ -246,16 +241,16 @@ def handle_outcome(
         dmg_taken = dmg_amount - blocked
 
         if blocked > 0:
-            print(f"Shell Turtle blocked {blocked} damage. You lost {dmg_taken} HP.")
+            print(color(f"Shell Turtle blocked {blocked} damage. You lost {dmg_taken} HP.", MAGENTA))
         else:
-            print(f"You take {dmg_taken} damage!")
+            print(f"You take {color(dmg_taken, RED + BOLD)} damage! (Your health: {max(player.health - dmg_taken, 0)})")
 
         # Apply damage to the player.
         player.take_damage(dmg_taken)
 
     # Outcome 3 is a draw, so no damage occurs.
     elif rps_outcome == 3:
-        print("It is a draw! No damage is dealt.")
+        print(color("It is a draw! No damage is dealt.", YELLOW))
 
     # Pet Den: effects that happen after every round
     # (Paper Moth healing, Briar Viper poison, Echo Fox's memory).
@@ -319,7 +314,7 @@ def flee():
     and returned to town.
     """
 
-    print("You flee from the battle and return to town.")
+    print(color("You flee from the battle and return to town.", GRAY))
 
 
 def defeat():
@@ -333,8 +328,8 @@ def defeat():
     4. End the program.
     """
 
-    print("Your health has reached zero.")
-    print("GAME OVER")
+    print(color("Your health has reached zero.", RED))
+    print(banner("GAME OVER", RED))
 
     # Pause before ending the program.
     # Hint: use an input() without assignment
@@ -362,12 +357,12 @@ def victory(player: Player, enemy: Enemy):
     print()
 
     # Display the defeated enemy's name.
-    print(f"You defeated {enemy.name}!")
+    print(banner(f"VICTORY! You defeated {enemy.name}!", GREEN))
 
     # Generate a random reward from 5 through 10 gold.
     gold = random.randint(5, 10)
 
-    print(f"You earned {gold} gold!")
+    print(f"You earned {color(gold, YELLOW + BOLD)} gold!")
 
     # Add the reward to the player's money.
     player.money += gold
@@ -410,6 +405,8 @@ def battle(player: Player):
         min_damage=1,
         max_damage=3
     )
+
+    print(banner(f"BATTLE: {enemy.name} appears!", RED))
 
     # Pet Den: start this battle with fresh pet effects.
     start_pet_battle(player)

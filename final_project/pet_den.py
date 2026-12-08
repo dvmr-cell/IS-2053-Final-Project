@@ -21,13 +21,14 @@ import random
 
 from game_utils import Player, Enemy
 from constants import RPS_MAP, CROWN_PRICE
+from colors import color, RED, GREEN, YELLOW, BLUE, MAGENTA, GRAY, WHITE, BOLD, banner
 
 
 #######################################################
 # 1. PET CATALOG
 #######################################################
 
-# Each tier has a price and a list of pets.
+# Each tier has a price, a display color, and a list of pets.
 # To add a new pet, add one dictionary to a tier's "pets" list
 # and (if it has a new ability) one small check in the
 # battle-ability functions below.
@@ -35,6 +36,7 @@ PET_CATALOG = {
     "1": {
         "tier": "Common",
         "price": 2,
+        "color": WHITE,
         "pets": [
             {
                 "name": "Pebble Pup",
@@ -59,6 +61,7 @@ PET_CATALOG = {
     "2": {
         "tier": "Uncommon",
         "price": 4,
+        "color": GREEN,
         "pets": [
             {
                 "name": "Briar Viper",
@@ -83,6 +86,7 @@ PET_CATALOG = {
     "3": {
         "tier": "Rare",
         "price": 6,
+        "color": BLUE,
         "pets": [
             {
                 "name": "Scout Owl",
@@ -156,10 +160,10 @@ def get_unowned_pets(player: Player, tier_choice: str) -> list[dict]:
     return unowned
 
 
-def show_pet(pet: dict):
-    """Print one pet's portrait, name, and ability."""
-    print(pet["portrait"])
-    print(f"{pet['name']}: {pet['ability']}")
+def show_pet(pet: dict, tier_color: str):
+    """Print one pet's portrait (in its tier's color), name, and ability."""
+    print(color(pet["portrait"], tier_color))
+    print(f"{color(pet['name'], tier_color + BOLD)}: {pet['ability']}")
 
 
 #######################################################
@@ -172,15 +176,15 @@ def show_catalog(player: Player):
     equipped = get_equipped_pet(player)
 
     for tier_info in PET_CATALOG.values():
-        print(f"\n===== {tier_info['tier'].upper()} - {tier_info['price']} gold =====")
+        print(color(f"\n===== {tier_info['tier'].upper()} - {tier_info['price']} gold =====", tier_info["color"] + BOLD))
 
         for pet in tier_info["pets"]:
-            show_pet(pet)
+            show_pet(pet, tier_info["color"])
 
             if pet["name"] == equipped:
-                print("  (owned - equipped)")
+                print(color("  (owned - equipped)", MAGENTA))
             elif pet["name"] in owned:
-                print("  (owned)")
+                print(color("  (owned)", GRAY))
 
 
 def adopt_pet(player: Player):
@@ -195,10 +199,11 @@ def adopt_pet(player: Player):
     for choice, tier_info in PET_CATALOG.items():
         pets_left = len(get_unowned_pets(player, choice))
         if pets_left == 0:
-            status = "SOLD OUT"
+            status = color("SOLD OUT", RED)
         else:
             status = f"{pets_left} left"
-        print(f'Enter "{choice}" for {tier_info["tier"]} - {tier_info["price"]} gold ({status})')
+        tier_name = color(tier_info["tier"], tier_info["color"] + BOLD)
+        print(f'Enter "{choice}" for {tier_name} - {color(tier_info["price"], YELLOW)} gold ({status})')
     print('Enter "4" to go back\n')
 
     tier_choice = input()
@@ -207,7 +212,7 @@ def adopt_pet(player: Player):
 
     # Cancel.
     if tier_choice == "4":
-        print("You step back from the pens.")
+        print(color("You step back from the pens.", GRAY))
         return
 
     tier_info = PET_CATALOG[tier_choice]
@@ -216,25 +221,25 @@ def adopt_pet(player: Player):
 
     # Sold out: the player already owns every pet in this tier.
     if len(unowned) == 0:
-        print(f"You already own every {tier_info['tier']} pet!")
+        print(color(f"You already own every {tier_info['tier']} pet!", RED))
         return
 
     # Not enough gold. (Exactly enough gold is fine.)
     if player.money < price:
-        print(f"A {tier_info['tier']} pet costs {price} gold, but you only have {player.money}.")
+        print(color(f"A {tier_info['tier']} pet costs {price} gold, but you only have {player.money}.", RED))
         return
 
     # Make it a real decision: remind them about the crown.
     gold_after = player.money - price
     print(f"\nA {tier_info['tier']} pet costs {price} gold. You would have {gold_after} gold left.")
-    print(f"(Remember: the Crown of the Three Hands costs {CROWN_PRICE} gold.)")
+    print(color(f"(Remember: the Crown of the Three Hands costs {CROWN_PRICE} gold.)", YELLOW))
 
     confirm = input(YES_NO_MESSAGE)
     while confirm not in ["1", "2"]:
         confirm = input(YES_NO_MESSAGE)
 
     if confirm == "2":
-        print("You keep your gold.")
+        print(color("You keep your gold.", GRAY))
         return
 
     # Every check passed: choose a random unowned pet, THEN charge gold.
@@ -242,13 +247,13 @@ def adopt_pet(player: Player):
     player.pay_gold(price)
     player.owned_pets = get_owned_pets(player) + [new_pet["name"]]
 
-    print("\nA new friend bounds out to meet you!")
-    show_pet(new_pet)
+    print(color("\nA new friend bounds out to meet you!", GREEN + BOLD))
+    show_pet(new_pet, tier_info["color"])
 
     # The first pet is equipped automatically.
     if get_equipped_pet(player) is None:
         player.equipped_pet = new_pet["name"]
-        print(f"{new_pet['name']} is now your companion.")
+        print(color(f"{new_pet['name']} is now your companion.", MAGENTA))
     else:
         print(f'Visit "switch your companion" to bring {new_pet["name"]} into battle.')
 
@@ -279,7 +284,7 @@ def switch_pet(player: Player):
         return
 
     player.equipped_pet = owned[int(choice) - 1]
-    print(f"{player.equipped_pet} is now your companion!")
+    print(color(f"{player.equipped_pet} is now your companion!", MAGENTA))
 
 
 def visit_pet_den(player: Player):
@@ -290,13 +295,13 @@ def visit_pet_den(player: Player):
     in_den = True
 
     while in_den:
-        print("\n~~~~~ THE PET DEN ~~~~~")
-        print(f"Gold: {player.money}   (Crown of the Three Hands: {CROWN_PRICE} gold)")
+        print(banner("THE PET DEN", MAGENTA))
+        print(f"Gold: {color(player.money, YELLOW)}   (Crown of the Three Hands: {CROWN_PRICE} gold)")
         equipped = get_equipped_pet(player)
         if equipped is None:
-            print("Companion: none")
+            print(f"Companion: {color('none', GRAY)}")
         else:
-            print(f"Companion: {equipped}")
+            print(f"Companion: {color(equipped, MAGENTA + BOLD)}")
 
         den_choice = input(PET_DEN_MENU)
         while den_choice not in VALID_PET_DEN_CHOICES:
@@ -309,7 +314,7 @@ def visit_pet_den(player: Player):
         elif den_choice == "3":
             switch_pet(player)
         elif den_choice == "4":
-            print("You wave goodbye to the pets.")
+            print(color("You wave goodbye to the pets.", GRAY))
             in_den = False
 
         input("Press Enter to continue...")
@@ -340,7 +345,7 @@ def start_pet_battle(player: Player):
 
     pet = get_equipped_pet(player)
     if pet is not None:
-        print(f"{pet} is at your side!")
+        print(color(f"{pet} is at your side!", MAGENTA))
 
 
 def get_pet_battle(player: Player):
@@ -368,7 +373,7 @@ def scout_owl_clue(player: Player, enemy: Enemy, enemy_move: int):
             other_moves.append(move)
     clue_move = random.choice(other_moves)
 
-    print(f"Scout Owl hoots: \"{enemy.name} won't choose {RPS_MAP[clue_move]}.\"")
+    print(color(f"Scout Owl hoots: \"{enemy.name} won't choose {RPS_MAP[clue_move]}.\"", MAGENTA + BOLD))
 
 
 def remember_player_move(player: Player, player_move: int):
@@ -395,7 +400,7 @@ def pet_bonus_damage(player: Player) -> int:
     if pet == "Pebble Pup" and move == 1 and not notes["pup_used"]:
         notes["pup_used"] = True
         bonus = 1
-        print("Pebble Pup adds 1 damage to your Rock!")
+        print(color("Pebble Pup adds 1 damage to your Rock!", MAGENTA + BOLD))
 
     # Echo Fox: previous round was a win with a DIFFERENT move.
     if (
@@ -406,10 +411,11 @@ def pet_bonus_damage(player: Player) -> int:
     ):
         notes["fox_used"] = True
         bonus = 2
-        print(
+        print(color(
             f"Echo Fox combo! {RPS_MAP[notes['last_win_move']]} then "
-            f"{RPS_MAP[move]} - 2 bonus damage!"
-        )
+            f"{RPS_MAP[move]} - 2 bonus damage!",
+            MAGENTA + BOLD
+        ))
 
     return bonus
 
@@ -448,23 +454,24 @@ def pet_end_of_round(player: Player, enemy: Enemy, rps_outcome: int):
         notes["moth_used"] = True
         if player.health < player.max_health:
             player.health += 1
-            print(f"Paper Moth heals you for 1 HP. Health: {player.health}/{player.max_health}")
+            print(color(f"Paper Moth heals you for 1 HP. Health: {player.health}/{player.max_health}", MAGENTA + BOLD))
         else:
-            print("Paper Moth flutters around you, but you are already at full health.")
+            print(color("Paper Moth flutters around you, but you are already at full health.", MAGENTA))
 
     # Briar Viper, step 1: existing poison ticks (only while both fighters stand).
     if notes["poison_rounds"] > 0 and enemy.health > 0 and player.health > 0:
         enemy.take_damage(1)
         notes["poison_rounds"] -= 1
-        print(
+        print(color(
             f"Poison deals 1 damage to {enemy.name}! "
-            f"(Enemy health: {enemy.health}, poison rounds left: {notes['poison_rounds']})"
-        )
+            f"(Enemy health: {enemy.health}, poison rounds left: {notes['poison_rounds']})",
+            GREEN
+        ))
 
     # Briar Viper, step 2: a Scissors win applies (or refreshes) poison.
     if pet == "Briar Viper" and rps_outcome == 1 and move == 3 and enemy.health > 0:
         notes["poison_rounds"] = 2
-        print(f"Briar Viper poisons {enemy.name} for the next 2 rounds!")
+        print(color(f"Briar Viper poisons {enemy.name} for the next 2 rounds!", MAGENTA + BOLD))
 
     # Echo Fox memory: remember this move only if this round was a win.
     if rps_outcome == 1:

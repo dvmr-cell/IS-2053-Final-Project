@@ -4,6 +4,7 @@
 # Do not change the provided function names or parameters.
 # ============================================================
 
+from colors import color, RED, GREEN, YELLOW, CYAN, MAGENTA, GRAY, BOLD, health_color, banner
 from game_utils import Player
 from text import (
     STORE_MESSAGE,
@@ -105,7 +106,7 @@ def shop(player: Player):
 
             # First, check whether the player already owns it.
             if player.has_weighted_rock:
-                print("You already own a Weighted Rock!")
+                print(color("You already own a Weighted Rock!", YELLOW))
 
             # Otherwise, check whether the player can afford it.
             elif player.money >= ROCK_PRICE:
@@ -121,14 +122,14 @@ def shop(player: Player):
                 # HINT: Look at the Player methods in game_utils.py.
                 player.update_min_dmg(ROCK_MIN_DAMAGE_BONUS)
 
-                print("You bought a Weighted Rock!")
+                print(color("You bought a Weighted Rock!", GREEN))
                 print(
                     f"Your minimum damage has increased to "
                     f"{player.min_damage}."
                 )
 
             else:
-                print("You do not have enough gold.")
+                print(color("You do not have enough gold.", RED))
 
         # ----------------------------------------------------
         # CHOICE 2: PAPER ARMOR
@@ -136,7 +137,7 @@ def shop(player: Player):
         elif player_store_choice == "2":
 
             if player.has_paper_armor:
-                print("You already own Paper Armor!")
+                print(color("You already own Paper Armor!", YELLOW))
 
             elif player.money >= PAPER_PRICE:
 
@@ -149,14 +150,14 @@ def shop(player: Player):
                 # Apply the maximum-health bonus without changing current health.
                 player.update_max_health(PAPER_MAX_HEALTH_BONUS)
 
-                print("You bought Paper Armor!")
+                print(color("You bought Paper Armor!", GREEN))
                 print(
                     f"Your max health has increased to "
                     f"{player.max_health}."
                 )
 
             else:
-                print("You do not have enough gold.")
+                print(color("You do not have enough gold.", RED))
 
         # ----------------------------------------------------
         # CHOICE 3: SHARPENED SCISSORS
@@ -164,7 +165,7 @@ def shop(player: Player):
         elif player_store_choice == "3":
 
             if player.has_sharpened_scissors:
-                print("You already own Sharpened Scissors!")
+                print(color("You already own Sharpened Scissors!", YELLOW))
 
             elif player.money >= SCISSORS_PRICE:
 
@@ -177,14 +178,14 @@ def shop(player: Player):
                 # Apply the maximum-damage bonus.
                 player.update_max_dmg(SCISSORS_MAX_DAMAGE_BONUS)
 
-                print("You bought Sharpened Scissors!")
+                print(color("You bought Sharpened Scissors!", GREEN))
                 print(
                     f"Your maximum damage has increased to "
                     f"{player.max_damage}."
                 )
 
             else:
-                print("You do not have enough gold.")
+                print(color("You do not have enough gold.", RED))
 
         # ----------------------------------------------------
         # CHOICE 4: CROWN OF THE THREE HANDS
@@ -193,7 +194,7 @@ def shop(player: Player):
 
             # Check whether the player already owns the crown.
             if player.has_crown:
-                print("You already have the Crown of the Three Hands!")
+                print(color("You already have the Crown of the Three Hands!", YELLOW))
 
             # Otherwise, check whether the player can afford it.
             elif player.money >= CROWN_PRICE:
@@ -204,7 +205,7 @@ def shop(player: Player):
                 # The crown is the game's win condition.
                 player.has_crown = True
 
-                print("You bought the Crown of the Three Hands!")
+                print(color("You bought the Crown of the Three Hands!", YELLOW + BOLD))
                 print(
                     "You now possess the legendary prize of "
                     "Rock, Paper, Scissors!"
@@ -215,13 +216,13 @@ def shop(player: Player):
                 still_shopping = False
 
             else:
-                print("You do not have enough gold.")
+                print(color("You do not have enough gold.", RED))
 
         # ----------------------------------------------------
         # CHOICE 5: LEAVE
         # ----------------------------------------------------
         elif player_store_choice == "5":
-            print("You leave the shop.")
+            print(color("You leave the shop.", GRAY))
             still_shopping = False
 
         # Pause only if the player is staying in the store.
